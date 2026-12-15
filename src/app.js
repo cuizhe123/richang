@@ -13,7 +13,7 @@ const newItem=(text,type='task',date='',attrs={})=>({id:id(),text,type,date,time
 function sample(){const g=newItem('找到适合自己的实习','goal','',{logs:[{date:yesterday,text:'看了几份岗位要求，准备补充一段项目经历。'}]});return [g,newItem('整理简历里的项目经历','task',today,{parent:g.id}),newItem('挑选感兴趣的岗位','task','',{parent:g.id}),newItem('和朋友商量去哪滑雪','task',today),newItem('表演小课','event',today,{time:'晚上'}),newItem('去取衣服','task',today,{done:true}),newItem('整理实验记录','task',yesterday),newItem('研究一下量化因子','task',yesterday),newItem('声乐排练','event',yesterday,{time:'18:30 – 20:00'}),newItem('图论课程汇报','event',dateAt(-4),{time:'下午'}),newItem('提交签到材料','due',dateAt(3),{due:dateAt(3),time:'12:00'}),newItem('完成线上期末考试','due',dateAt(5),{due:dateAt(5),time:'23:30'}),newItem('提交英语作业','due',dateAt(9),{due:dateAt(9)}),...['试着写一段音乐剧歌词','搭配一份周末早午餐','试试用 AI 做一段短片'].map(t=>newItem(t,'idea'))]}
 const prefix='richang.v1.',key=()=>prefix+mode;
 function read(k){try{return localStorage.getItem(k)}catch{storageOK=false;return null}}
-function write(k,v){try{localStorage.setItem(k,v);return true}catch{storageOK=false;return false}}
+function write(k,v){try{localStorage.setItem(k,v);if(window.phone&&k===prefix+'mine')setTimeout(()=>scheduleSync(5500),0);return true}catch{storageOK=false;return false}}
 mode=read(prefix+'mode')==='demo'?'demo':'mine';
 function load(){const raw=read(key());if(raw!==null){try{const a=JSON.parse(raw);if(Array.isArray(a))return a}catch{}storageOK=false;return []}const a=mode==='demo'?sample():[];if(storageOK)write(key(),JSON.stringify(a));return a}
 let items=load();const get=i=>items.find(x=>x.id===i),ideas=()=>items.filter(x=>x.type==='idea'&&!x.done&&!x.date);
@@ -47,7 +47,7 @@ function entry(type,title){return `<form class="entry" data-kind="${type}"><inpu
 function past(){const rows=items.filter(x=>x.date&&x.date<today&&x.text.toLowerCase().includes(oldSearch.toLowerCase()));return timeline(rows,'history')||`<div class="empty day">没有符合的记录</div>`}
 function render(){
  $('.dockNav').innerHTML=Object.entries(pages).map(([k,v])=>`<button data-act="page" data-page="${k}" ${screen===k?'aria-current="page"':''} aria-label="${v}">${icon(k)}<span>${v}</span></button>`).join('');
- $('.ideaBox').innerHTML=idea();$('.storage').innerHTML=button('storage',mode==='demo'?'示例模式':'本机数据','data','');
+ $('.ideaBox').innerHTML=idea();$('.storage').innerHTML=icon('data')+(mode==='demo'?'示例模式':'本机数据');
  $('.jumpTitle').textContent=screen==='day'?`${+today.slice(5,7)} 月 · 快速定位`:`${pages[screen]} · 快速查看`;
  $('.jumpList').innerHTML=screen==='day'?Array.from({length:14},(_,i)=>{const d=dateAt(i),count=items.filter(x=>x.date===d).length;return `<button class="jump" data-act="jump" data-date="${d}" ${d===today?'aria-current="date"':''}><strong>${+d.slice(8)}</strong><span>${d===today?'今天':week(d).slice(2)}</span>${count?`<i class="hasItems" aria-label="有安排"></i>`:''}</button>`}).join(''):screen==='goal'?`<div class="paneLabel">进行中</div>${items.filter(x=>x.type==='goal'&&!x.done).map(x=>`<div data-id="${x.id}">${button('jumpGoal',x.text,'right','goalJump')}</div>` ).join('')}<div class="paneLabel">灵感</div>${button('newIdea','记下一个点子','plus','goalJump')}`:screen==='due'?`<div class="paneLabel">未完成</div>${items.filter(x=>x.type==='due'&&!x.done).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<button class="dueJump" data-act="jump" data-date="${x.due}"><span>${esc(x.text)}</span><small>${md(x.due)}</small></button>`).join('')||'<div class="paneEmpty">暂无截止任务</div>'}`:`<div class="paneEmpty">${new Set(items.filter(x=>x.date&&x.date<today).map(x=>x.date)).size} 天有记录</div>`;
  $('header').innerHTML=`<h1>${screen==='day'?'我的日程':pages[screen]}</h1><div class="actions">${button('storage','','data','mobile ico',mode==='demo'?'示例模式':'本机数据')}${screen==='day'?button('search','','search','ico','搜索日程'):''}${button('new',screen==='goal'?'新建目标':screen==='due'?'新建截止任务':'新建日程','plus','primary')}</div>`;
@@ -83,7 +83,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'importMd':chooseFile(true);break;
  case 'importJson':chooseFile(false);break;
  case 'switch':dialog.close();clearTimeout(timeout);undo=null;$('#notice').hidden=true;mode=mode==='demo'?'mine':'demo';write(prefix+'mode',mode);items=load();screen='day';oldSearch='';opened.clear();expanded=false;render();toast(mode==='demo'?'已切回示例清单':'正在使用我的清单');window.scrollTo(0,0);break;
- case 'export':{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));link.download=`日常-${mode}-${today}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);break}
+ case 'sync':startSync();break;
+ case 'export':{if(window.phone){phone.save(JSON.stringify(items,null,2));break}const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));link.download=`日常-${mode}-${today}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);break}
  case 'search':show('搜索日程','<input type="search" aria-label="关键词" id="query" placeholder="输入关键词"><div id="matches"></div>');$('#query').focus();$('#query').oninput=()=>lookup($('#query').value);lookup('');break;
  case 'old':expanded=!expanded;render();break;
  case 'quick':quick(day);break;
@@ -114,5 +115,3 @@ document.addEventListener('drop',e=>{const sec=e.target.closest('[data-date]');i
 function checkDate(){if(today!==dateAt()&&!dialog.open&&!document.querySelector('.quick,.inlineEdit')&&!document.activeElement.matches('input,textarea')){today=dateAt();yesterday=dateAt(-1);expanded=false;render()}}
 window.addEventListener('focus',checkDate);setInterval(checkDate,30000);render();
 if(window.appWindow){const bar=$('.windowControls');bar.hidden=false;bar.addEventListener('click',e=>{const b=e.target.closest('[data-window]');if(b)window.appWindow[b.dataset.window]()})}
-
-

@@ -2,8 +2,8 @@ function storage(){
   const mine=mode==='mine';
   show('本机数据',`<p>正在使用${mine?'我的清单':'示例清单'}。两份清单分开保存。</p>
     <div class="actionRow">${button('switch',mine?'查看示例清单':'使用我的清单','',mine?'secondary':'primary')}${button('export','导出 JSON 备份','','secondary')}</div>
-    ${mine?`<div class="importActions"><h3>导入到我的清单</h3><div class="actionRow">${button('importMd','导入 Markdown','','primary')}${button('importJson','从 JSON 恢复','','secondary')}</div><small>先预览，再确认。只添加新记录，保留已有内容。</small></div>`:''}
-    <p class="dim">${window.appWindow?'数据保存在这台电脑的 Windows 用户目录中。':'数据保存在当前浏览器中。'}换设备前请导出备份。</p>`);
+    ${mine?`${window.phone||window.desktopSync?`<div class="actionRow">${button('sync',window.phone?'与电脑同步':'与手机同步','shuffle','primary')}</div>`:''}<div class="importActions"><h3>导入到我的清单</h3><div class="actionRow">${button('importMd','导入 Markdown','','primary')}${button('importJson','从 JSON 恢复','','secondary')}</div><small>先预览，再确认。只添加新记录，保留已有内容。</small></div>`:''}
+    <p class="dim">${window.appWindow?'数据保存在这台电脑的 Windows 用户目录中。':window.phone?'数据保存在这部手机中。':'数据保存在当前浏览器中。'}换设备前请导出备份。</p>`);
 }
 function chooseFile(mdFile){
   const input=document.createElement('input');input.type='file';input.accept=mdFile?'.md,.markdown,.txt':'.json';

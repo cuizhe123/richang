@@ -24,3 +24,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+*.p12
+*.jks
+*.keystore
+lan-device.bin*

@@ -4,3 +4,7 @@ contextBridge.exposeInMainWorld('appWindow',Object.freeze({
   maximize:()=>ipcRenderer.send('window-action','maximize'),
   close:()=>ipcRenderer.send('window-action','close')
 }));
+contextBridge.exposeInMainWorld('desktopSync',{
+ request:(action,value)=>ipcRenderer.invoke('exchange',action,value),
+ receive:cb=>ipcRenderer.on('incoming',(_,data)=>cb(data))
+});
