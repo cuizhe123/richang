@@ -1,0 +1,48 @@
+{
+  "name": "richang-desktop",
+  "version": "0.2.0",
+  "private": true,
+  "description": "个人日程 Windows 桌面应用",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:portable": "electron-builder --win portable",
+    "build:ui": "python src/build.py",
+    "prestart": "npm run build:ui",
+    "predist:portable": "npm run build:ui",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.annian.richang",
+    "productName": "日常",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "日常.html"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "日常-${version}-Windows-x64.exe"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "compression": "normal"
+  },
+  "author": "Annian"
+}

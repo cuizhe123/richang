@@ -1,0 +1,26 @@
+# Dependencies and generated files
+node_modules/
+/release/
+/build-check/
+/日常.html
+__pycache__/
+*.py[cod]
+*.log
+
+# Local settings, profiles and personal data
+.env
+.env.*
+.npmrc
+/tests/profile-*/
+日常-*.json
+长期list.md
+/需求草稿.md
+/进度记录.md
+*.pfx
+*.pem
+*.key
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
